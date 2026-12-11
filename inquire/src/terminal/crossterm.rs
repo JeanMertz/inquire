@@ -1,4 +1,5 @@
 use std::io::{stderr, Result, Stderr, Write};
+use std::{sync::OnceLock, time::Duration};
 
 use crossterm::{
     cursor,
@@ -9,6 +10,7 @@ use crossterm::{
     Command,
 };
 
+use crate::error::InquireError;
 use crate::{
     error::InquireResult,
     terminal::Io,
@@ -30,9 +32,25 @@ impl CrosstermKeyReader {
     }
 }
 
+const INTERRUPT_POLL_INTERVAL: Duration = Duration::from_millis(50);
+
+static INTERRUPT_CHECK: OnceLock<fn() -> bool> = OnceLock::new();
+
+/// Install a check that open prompts consult while waiting for a key.
+/// A prompt whose check returns `true` returns `OperationInterrupted`.
+pub fn set_interrupt_check(check: fn() -> bool) {
+    let _ = INTERRUPT_CHECK.set(check);
+}
+
 impl InputReader for CrosstermKeyReader {
     fn read_key(&mut self) -> InquireResult<Key> {
         loop {
+            if INTERRUPT_CHECK.get().is_some_and(|check| check()) {
+                return Err(InquireError::OperationInterrupted);
+            }
+            if !event::poll(INTERRUPT_POLL_INTERVAL)? {
+                continue;
+            }
             if let event::Event::Key(key_event) = event::read()? {
                 if KeyEventKind::Press == key_event.kind {
                     return Ok(key_event.into());
