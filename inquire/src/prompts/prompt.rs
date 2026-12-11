@@ -131,7 +131,17 @@ where
                 last_handle = ActionResult::Clean;
             }
 
-            let key = backend.read_key()?;
+            let key = match backend.read_key() {
+                Ok(key) => key,
+                Err(error) => {
+                    // Nobody answered the prompt: render an empty frame, which
+                    // erases the rows of the last one.
+                    if backend.frame_setup().is_ok() {
+                        let _ = backend.frame_finish(false);
+                    }
+                    return Err(error);
+                }
+            };
             let action = Action::from_key(key, self.config());
 
             if let Some(action) = action {
