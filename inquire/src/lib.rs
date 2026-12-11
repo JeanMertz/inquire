@@ -90,4 +90,4 @@ pub use crate::input::action::*;
 pub use crate::prompts::*;
 
 #[cfg(feature = "crossterm")]
-pub use crate::terminal::set_interrupt_check;
+pub use crate::terminal::crossterm::set_interrupt_check;
