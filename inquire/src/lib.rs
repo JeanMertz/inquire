@@ -88,3 +88,6 @@ pub use crate::config::set_global_render_config;
 pub use crate::error::{CustomUserError, InquireError};
 pub use crate::input::action::*;
 pub use crate::prompts::*;
+
+#[cfg(feature = "crossterm")]
+pub use crate::terminal::set_interrupt_check;

@@ -12,9 +12,6 @@ use crate::{
 #[cfg_attr(docsrs, doc(cfg(feature = "crossterm")))]
 pub mod crossterm;
 
-#[cfg(feature = "crossterm")]
-pub use crate::terminal::crossterm::set_interrupt_check;
-
 #[cfg(feature = "termion")]
 #[cfg_attr(docsrs, doc(cfg(feature = "termion")))]
 pub mod termion;
